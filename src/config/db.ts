@@ -22,9 +22,9 @@ export const initDb = async () => {
     await pool.query(`
         CREATE TABLE IF NOT EXISTS events(
             id SERIAL PRIMARY KEY,
-            title TEXT NOT NULL,
+            title VARCHAR(100) NOT NULL,
             description TEXT NOT NULL,
-            category VARCHAR(15) NOT NULL,
+            category VARCHAR(20) NOT NULL,
             date TIMESTAMP DEFAULT NOW(),
             location TEXT NOT NULL,
             total_seats INTEGER NOT NULL CHECK (total_seats>0),

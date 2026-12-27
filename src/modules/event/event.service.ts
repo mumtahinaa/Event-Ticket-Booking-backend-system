@@ -58,7 +58,25 @@ const eventIntoDb = (payload: IEvent) => {
   );
 };
 
+const getEventList = async (query: any) => {
+  const search = query?.search;
+
+  if (search) {
+    return await pool.query(
+      `
+        SELECT * FROM events
+        WHERE title ILIKE $1 OR description ILIKE $1
+        ORDER BY created_at DESC
+      `,
+      [`%${search}%`],
+    );
+  }
+
+  return await pool.query(`SELECT * FROM events ORDER BY created_at DESC`);
+};
+
 export const eventService = {
   eventIntoDb,
   validateEvent,
+  getEventList,
 };

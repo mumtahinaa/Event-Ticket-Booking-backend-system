@@ -32,7 +32,24 @@ const createEvent = async (req: Request, res: Response) => {
     });
   }
 };
+const getEvents = async (req: Request, res: Response) => {
+  try {
+    const result = await eventService.getEventList(req.query);
+    return res.status(200).json({
+      success: true,
+      message: "Events retrieved successfully",
+      data: result.rows,
+    });
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: error?.message || "Internal Server Error",
+      error: error,
+    });
+  }
+};
 
 export const eventContoller = {
   createEvent,
+  getEvents,
 };

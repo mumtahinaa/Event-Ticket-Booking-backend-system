@@ -10,7 +10,7 @@ const auth = (...roles: Role[]) => {
 
       if (!tokenHeader) {
         return res.status(401).json({
-          succcess: false,
+          success: false,
           message: "Token is required",
         });
       }

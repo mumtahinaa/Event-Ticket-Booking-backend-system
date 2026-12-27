@@ -32,6 +32,7 @@ const createEvent = async (req: Request, res: Response) => {
     });
   }
 };
+
 const getEvents = async (req: Request, res: Response) => {
   try {
     const result = await eventService.getEventList(req.query);
@@ -49,7 +50,43 @@ const getEvents = async (req: Request, res: Response) => {
   }
 };
 
+const getSingleEvent = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const eventId = Number(id);
+
+    if (!Number.isInteger(eventId) || eventId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid id",
+      });
+    }
+
+    const result = await eventService.getSingleEventList(eventId);
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Events retrieved successfully",
+      data: result.rows[0],
+    });
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: error?.message || "Internal Server Error",
+      error: error,
+    });
+  }
+};
+
 export const eventContoller = {
   createEvent,
   getEvents,
+  getSingleEvent,
 };

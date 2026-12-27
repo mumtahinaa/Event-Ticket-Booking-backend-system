@@ -75,8 +75,38 @@ const getEventList = async (query: any) => {
   return await pool.query(`SELECT * FROM events ORDER BY created_at DESC`);
 };
 
+const getSingleEventList = async (id: number) => {
+  return await pool.query(
+    `
+        SELECT 
+            events.id,
+            events.title,
+            events.description,
+            events.category,
+            events.date,
+            events.location,
+            events.total_seats,
+            events.available_seats,
+            events.price,
+            events.organizer_id,
+            json_build_object(
+                'id', users.id,
+                'name', users.name,
+                'email', users.email
+            ) AS organizer,
+            events.created_at,
+            events.updated_at
+        FROM events
+        JOIN users ON users.id = events.organizer_id
+        WHERE events.id=$1
+    `,
+    [id],
+  );
+};
+
 export const eventService = {
   eventIntoDb,
   validateEvent,
   getEventList,
+  getSingleEventList,
 };

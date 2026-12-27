@@ -115,7 +115,7 @@ const updateEvent = async (req: Request, res: Response) => {
     const { total_seats, available_seats } = event.rows[0];
     const seat_sold = total_seats - available_seats;
 
-    if (req.body?.total_seats && req.body.total_seats > seat_sold) {
+    if (req.body.total_seats && req.body.total_seats < seat_sold) {
       return res.status(400).json({
         success: false,
         message: "Total seats below tickets sold",

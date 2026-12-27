@@ -115,7 +115,7 @@ const updateEvent = async (req: Request, res: Response) => {
     const { total_seats, available_seats } = event.rows[0];
     const seat_sold = total_seats - available_seats;
 
-    if (req.body?.total_seats && req.body.total_seats < seat_sold) {
+    if (req.body?.total_seats && req.body.total_seats > seat_sold) {
       return res.status(400).json({
         success: false,
         message: "Total seats below tickets sold",
@@ -138,9 +138,46 @@ const updateEvent = async (req: Request, res: Response) => {
   }
 };
 
+const deleteEvent = async (req: Request, res: Response) => {
+  try {
+    const eventId = Number(req.params.id);
+
+    if (!Number.isInteger(eventId) || eventId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid id",
+      });
+    }
+
+    const event = await eventService.getSingleEventList(eventId);
+
+    if (event.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found",
+      });
+    }
+
+    await eventService.deleteEventFromDB(eventId);
+
+    res.status(200).json({
+      success: true,
+      message: "Event deleted successfully",
+      data: null,
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
+
 export const eventContoller = {
   createEvent,
   getEvents,
   getSingleEvent,
   updateEvent,
+  deleteEvent,
 };

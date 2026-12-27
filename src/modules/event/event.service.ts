@@ -1,5 +1,5 @@
 import { pool } from "../../config/db";
-import { IEvent } from "./event.interface";
+import { IEvent, IEventUpdate } from "./event.interface";
 
 const validateEvent = (body: any): boolean => {
   const { title, description, category, date, location, total_seats, price } =
@@ -104,7 +104,7 @@ const getSingleEventList = async (id: number) => {
   );
 };
 
-const updateEventData = async (id: number, payload: any) => {
+const updateEventData = async (id: number, payload: IEventUpdate) => {
   const { title, description, category, date, location, total_seats, price } =
     payload;
 
@@ -140,10 +140,21 @@ const updateEventData = async (id: number, payload: any) => {
   );
 };
 
+const deleteEventFromDB = async (id: number) => {
+  return await pool.query(
+    `
+        DELETE FROM events
+        WHERE id=$1    
+    `,
+    [id],
+  );
+};
+
 export const eventService = {
   eventIntoDb,
   validateEvent,
   getEventList,
   getSingleEventList,
   updateEventData,
+  deleteEventFromDB,
 };

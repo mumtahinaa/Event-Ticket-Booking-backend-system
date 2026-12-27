@@ -85,8 +85,62 @@ const getSingleEvent = async (req: Request, res: Response) => {
   }
 };
 
+const updateEvent = async (req: Request, res: Response) => {
+  try {
+    const eventId = Number(req.params.id);
+
+    if (!Number.isInteger(eventId) || eventId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid id",
+      });
+    }
+
+    if (!Object.keys(req.body).length) {
+      return res.status(400).json({
+        success: false,
+        message: "Empty body",
+      });
+    }
+
+    const event = await eventService.getSingleEventList(eventId);
+
+    if (event.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found",
+      });
+    }
+
+    const { total_seats, available_seats } = event.rows[0];
+    const seat_sold = total_seats - available_seats;
+
+    if (req.body?.total_seats && req.body.total_seats < seat_sold) {
+      return res.status(400).json({
+        success: false,
+        message: "Total seats below tickets sold",
+      });
+    }
+
+    const result = await eventService.updateEventData(eventId, req.body);
+
+    return res.status(200).json({
+      success: true,
+      message: "Event updated successfully",
+      data: result.rows[0],
+    });
+  } catch (error: any) {
+    return res.status(error?.statusCode || 500).json({
+      success: false,
+      message: error?.message || "Internal Server Error",
+      error: error,
+    });
+  }
+};
+
 export const eventContoller = {
   createEvent,
   getEvents,
   getSingleEvent,
+  updateEvent,
 };

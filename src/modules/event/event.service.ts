@@ -104,9 +104,46 @@ const getSingleEventList = async (id: number) => {
   );
 };
 
+const updateEventData = async (id: number, payload: any) => {
+  const { title, description, category, date, location, total_seats, price } =
+    payload;
+
+  return await pool.query(
+    `
+      UPDATE events
+      SET
+        title = COALESCE($1, title),
+        description = COALESCE($2, description),
+        category = COALESCE($3, category),
+        date = COALESCE($4, date),
+        location = COALESCE($5, location),
+        total_seats = COALESCE($6, total_seats),
+        available_seats = CASE
+          WHEN $6 IS NOT NULL THEN $6 - (total_seats - available_seats)
+          ELSE available_seats
+        END,
+        price = COALESCE($7, price),
+        updated_at = NOW()
+      WHERE id = $8
+      RETURNING *
+    `,
+    [
+      title ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+      price ?? null,
+      id,
+    ],
+  );
+};
+
 export const eventService = {
   eventIntoDb,
   validateEvent,
   getEventList,
   getSingleEventList,
+  updateEventData,
 };

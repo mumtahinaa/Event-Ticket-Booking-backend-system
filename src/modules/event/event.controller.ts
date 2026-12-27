@@ -4,20 +4,30 @@ import { eventService } from "./event.service";
 const createEvent = async (req: Request, res: Response) => {
   try {
     const organizer_id = req.user?.id;
+
+    const validationError = await eventService.validateEvent(req.body);
+
+    if (validationError) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation failure",
+      });
+    }
+
     const result = await eventService.eventIntoDb({
       ...req.body,
       organizer_id,
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Event created successfully",
       data: result.rows[0],
     });
   } catch (error: any) {
-    res.status(500).json({
+    return res.status(error?.statusCode || 500).json({
       success: false,
-      message: error?.message,
+      message: error?.message || "Internal Server Error",
       error: error,
     });
   }

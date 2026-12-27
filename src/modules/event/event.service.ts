@@ -1,6 +1,32 @@
 import { pool } from "../../config/db";
 import { IEvent } from "./event.interface";
 
+const validateEvent = (body: any): boolean => {
+  const { title, description, category, date, location, total_seats, price } =
+    body;
+
+  if (
+    typeof title !== "string" ||
+    !title.trim() ||
+    typeof description !== "string" ||
+    !description.trim() ||
+    typeof category !== "string" ||
+    !category.trim() ||
+    typeof location !== "string" ||
+    !location.trim() ||
+    !date ||
+    isNaN(Date.parse(date)) ||
+    typeof total_seats !== "number" ||
+    total_seats <= 0 ||
+    typeof price !== "number" ||
+    price < 0
+  ) {
+    return true;
+  }
+
+  return false;
+};
+
 const eventIntoDb = (payload: IEvent) => {
   const {
     title,
@@ -34,4 +60,5 @@ const eventIntoDb = (payload: IEvent) => {
 
 export const eventService = {
   eventIntoDb,
+  validateEvent,
 };

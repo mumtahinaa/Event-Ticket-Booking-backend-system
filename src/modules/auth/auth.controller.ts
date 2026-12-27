@@ -38,7 +38,7 @@ const registration = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    res.status(error?.statusCode || 500).json({
+    return res.status(error?.statusCode || 500).json({
       success: false,
       message: error?.message || "Internal Server Error",
       // error: error,
@@ -62,6 +62,7 @@ const login = async (req: Request, res: Response) => {
         message: "Validation failure",
       });
     }
+
     const result = await authService.loginINtoDB(req.body);
 
     return res.status(201).json({
@@ -70,7 +71,7 @@ const login = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    res.status(error?.statuscode || 500).json({
+    return res.status(error?.statuscode || 500).json({
       success: false,
       message: error?.message || "Internal Server Error",
     });

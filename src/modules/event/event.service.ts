@@ -140,6 +140,18 @@ const updateEventData = async (id: number, payload: IEventUpdate) => {
   );
 };
 
+const updateEventAvailableSeats = async (
+  eventId: number,
+  availableSeats: number,
+) => {
+  return await pool.query(
+    `
+    UPDATE events SET available_seats=$1 WHERE   id=$2
+    `,
+    [availableSeats, eventId],
+  );
+};
+
 const deleteEventFromDB = async (id: number) => {
   return await pool.query(
     `
@@ -157,4 +169,5 @@ export const eventService = {
   getSingleEventList,
   updateEventData,
   deleteEventFromDB,
+  updateEventAvailableSeats,
 };

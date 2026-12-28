@@ -66,6 +66,18 @@ const bookEventTicket = async (req: Request, res: Response) => {
     });
   }
 };
+
+const getTicketBookings = async (req: Request, res: Response) => {
+  const result = await bookingService.getBookingsFromDb(req.user?.id);
+
+  return res.status(200).json({
+    success: true,
+    message: "Bookings retrieved successfully",
+    data: result.rows[0] ?? [],
+  });
+};
+
 export const bookController = {
   bookEventTicket,
+  getTicketBookings,
 };

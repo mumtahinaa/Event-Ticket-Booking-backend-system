@@ -1,3 +1,4 @@
+import { JwtPayload } from "jsonwebtoken";
 import { pool } from "../../config/db";
 
 const insertEventBooking = async (payload: any) => {
@@ -16,6 +17,31 @@ const insertEventBooking = async (payload: any) => {
     ],
   );
 };
+
+const getBookingsFromDb = async (userId: number) => {
+  return await pool.query(
+    `
+      SELECT 
+        bookings.id ,
+        json_build_object (
+          'id',events.id,
+          'title',events.title,
+          'date',events.date,
+          'location',events.location
+        ) AS event, 
+        bookings.tickets_booked,
+        bookings.total_price,
+        bookings.status,
+        bookings.created_at 
+      FROM bookings
+      JOIN events ON events.id= bookings.event_id
+      WHERE bookings.attendee_id=$1
+    `,
+    [45],
+  );
+};
+
 export const bookingService = {
   insertEventBooking,
+  getBookingsFromDb,
 };

@@ -86,8 +86,18 @@ const getTicketBookings = async (req: Request, res: Response) => {
 
 const cancelBookings = async (req: Request, res: Response) => {
   try {
+    const { id } = req.params;
+    const bookingsId = Number(id);
+
+    if (!Number.isInteger(bookingsId) || bookingsId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid id",
+      });
+    }
+
     const curDate = new Date();
-    const bookingData = await bookingService.getSingleBookingById(req.params);
+    const bookingData = await bookingService.getSingleBookingById(bookingsId);
 
     if (bookingData.rowCount === 0) {
       return res.status(404).json({
@@ -110,7 +120,7 @@ const cancelBookings = async (req: Request, res: Response) => {
       });
     }
 
-    const book = await bookingService.getBookingsByBookingId(req.params);
+    const book = await bookingService.getBookingsByBookingId(bookingsId);
 
     if (new Date(book.rows[0].event.date) < curDate) {
       return res.status(400).json({

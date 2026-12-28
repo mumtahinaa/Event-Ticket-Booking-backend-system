@@ -40,8 +40,7 @@ const getBookingsFromDb = async (userId: number) => {
   );
 };
 
-const getBookingsByBookingId = async (params: any) => {
-  const { id } = params;
+const getBookingsByBookingId = async (bookingsId: number) => {
   return await pool.query(
     `
       SELECT 
@@ -61,22 +60,21 @@ const getBookingsByBookingId = async (params: any) => {
       JOIN events ON events.id = bookings.event_id
       WHERE bookings.id=$1
     `,
-    [id],
+    [bookingsId],
   );
 };
 
-const getSingleBookingById = async (params: any) => {
-  const { id } = params;
-
+const getSingleBookingById = async (bookingsId: number) => {
   return await pool.query(
     `
       SELECT * 
       FROM bookings
       WHERE id=$1
     `,
-    [id],
+    [bookingsId],
   );
 };
+
 const updateBookingStatus = async (bookingId: number, status: string) => {
   return await pool.query(
     `

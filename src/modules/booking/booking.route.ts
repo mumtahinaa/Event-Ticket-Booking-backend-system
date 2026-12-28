@@ -15,5 +15,10 @@ route.get(
   auth(USER_ROLE.attendee, USER_ROLE.organizer),
   bookController.getTicketBookings,
 );
+route.patch(
+  "/:id/cancel",
+  auth(USER_ROLE.attendee, USER_ROLE.organizer),
+  bookController.cancelBookings,
+);
 
 export const bookingRoute = route;

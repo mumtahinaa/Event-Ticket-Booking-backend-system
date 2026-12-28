@@ -146,7 +146,7 @@ const updateEventAvailableSeats = async (
 ) => {
   return await pool.query(
     `
-    UPDATE events SET available_seats=$1 WHERE   id=$2
+    UPDATE events SET available_seats=$1 WHERE id=$2
     `,
     [availableSeats, eventId],
   );

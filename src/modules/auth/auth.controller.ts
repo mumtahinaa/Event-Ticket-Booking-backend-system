@@ -1,32 +1,15 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { authService } from "./auth.service";
 
-// Registration Controller
-const registration = async (req: Request, res: Response) => {
+const registration = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const { name, email, password, role } = req.body;
-    const correctName = name.trim();
-    const correctEmail = email.trim().toLowerCase();
+    const validationError = authService.validateRegistration(req.body);
 
-    if (
-      typeof correctName !== "string" ||
-      correctName.length === 0 ||
-      typeof correctEmail !== "string" ||
-      correctEmail.length === 0 ||
-      typeof password !== "string" ||
-      password.length === 0
-    ) {
+    if (validationError) {
       return res.status(400).json({
         success: false,
-        message: "Validation failure",
-      });
-    }
-
-    if (!EMAIL_REGEX.test(correctEmail)) {
-      return res.status(400).json({
-        success: false,
-        message: "Validation failure",
+        message: "Validation Error",
+        errors: validationError.errors,
       });
     }
 
@@ -37,44 +20,32 @@ const registration = async (req: Request, res: Response) => {
       message: "User registered successfully",
       data: result,
     });
-  } catch (error: any) {
-    return res.status(error?.statusCode || 500).json({
-      success: false,
-      message: error?.message || "Internal Server Error",
-      // error: error,
-    });
+  } catch (error) {
+    next(error);
   }
 };
 
-// Login Controller
-const login = async (req: Request, res: Response) => {
+const login = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { email, password } = req.body;
+    const validationError = authService.validateLogin(req.body);
 
-    if (
-      typeof email !== "string" ||
-      email.trim().length === 0 ||
-      typeof password !== "string" ||
-      password.length === 0
-    ) {
+    if (validationError) {
       return res.status(400).json({
         success: false,
-        message: "Validation failure",
+        message: "Validation Error",
+        errors: validationError.errors,
       });
     }
 
     const result = await authService.loginINtoDB(req.body);
 
-    return res.status(201).json({
+    return res.status(200).json({
       success: true,
       message: "Login successful",
       data: result,
     });
-  } catch (error: any) {
-    return res.status(error?.statuscode || 500).json({
-      success: false,
-      message: error?.message || "Internal Server Error",
-    });
+  } catch (error) {
+    next(error);
   }
 };
 

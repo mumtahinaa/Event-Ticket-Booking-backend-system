@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from "express";
-import jwt, { decode, type JwtPayload } from "jsonwebtoken";
+import { type JwtPayload } from "jsonwebtoken";
 import { Role } from "../types";
 import { jwtHelper } from "../utils/jwtHelper";
+import { AppError } from "../utils/AppError";
 
 const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
@@ -9,10 +10,7 @@ const auth = (...roles: Role[]) => {
       const tokenHeader = req.headers.authorization;
 
       if (!tokenHeader) {
-        return res.status(401).json({
-          success: false,
-          message: "Token is required",
-        });
+        throw new AppError("Token is required", 401);
       }
 
       const token = tokenHeader.startsWith("Bearer ")
@@ -22,20 +20,17 @@ const auth = (...roles: Role[]) => {
       const decoded = jwtHelper.verifyToken(token) as JwtPayload;
 
       if (roles.length && !roles.includes(decoded.role)) {
-        return res.status(403).json({
-          success: false,
-          message: "Unauthorized Access.",
-        });
+        throw new AppError("Unauthorized Access.", 403);
       }
 
       req.user = decoded;
 
       next();
-    } catch {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid or expired token",
-      });
+    } catch (error) {
+      if (error instanceof AppError) {
+        return next(error);
+      }
+      return next(new AppError("Invalid or expired token", 401));
     }
   };
 };

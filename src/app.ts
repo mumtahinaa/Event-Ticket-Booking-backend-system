@@ -3,12 +3,13 @@ import cors from "cors";
 import { authRoute } from "./modules/auth/auth.route";
 import { eventRoute } from "./modules/event/event.route";
 import { bookingRoute } from "./modules/booking/booking.route";
+import { errorHandler, notFoundRoute } from "./middleware/error.middleware";
 
 const app: Application = express();
 
 var corsOptions = {
   origin: ["http://localhost:4000"],
-  optionsSuccessStatus: 200, // some legacy browsers (IE11, various SmartTVs) choke on 204
+  optionsSuccessStatus: 200,
 };
 
 app.use(cors(corsOptions));
@@ -23,5 +24,8 @@ app.use("/api/v1/bookings", bookingRoute);
 app.get("/", (req, res) => {
   res.send("this route origin");
 });
+
+app.use(notFoundRoute);
+app.use(errorHandler);
 
 export default app;
